@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABAN IELTS Vocabulary Trainer</title>
+    <script src="https://cdn.jsdelivr.net/npm/tailwindcss@2.0.0/dist/tailwind.min.css"></script>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/lucide-icons"></script>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* Custom Styling for Flashcards */
+        .flashcard {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .flashcard:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .flashcard .front {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .flashcard .back {
+            display: none;
+            font-size: 1.2rem;
+            color: #555;
+        }
+
+        .flashcard.flipped .back {
+            display: block;
+        }
+
+        .flashcard-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 2rem;
+            padding: 2rem;
+        }
+
+        .header {
+            background-color: #2563eb;
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+            border-bottom: 5px solid #1d4ed8;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.25rem;
+        }
+
+        .quiz-container {
+            background: #f4f6f9;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .quiz-button {
+            margin-top: 1rem;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            width: 100%;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .quiz-button:hover {
+            background-color: #1d4ed8;
+        }
+
+        .quiz-question {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .answer-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .answer-buttons button {
+            padding: 10px;
+            background-color: #f3f4f6;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            transition: background-color 0.3s ease;
+        }
+
+        .answer-buttons button:hover {
+            background-color: #ddd;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <!-- Header Section -->
+    <header class="header">
+        <h1>ABAN IELTS Vocabulary Trainer</h1>
+        <p class="mt-2">Learn Aban IELTS Vocabulary</p>
+    </header>
+
+    <!-- Flashcards Section -->
+    <section id="flashcards" class="flashcard-container">
+        <!-- Flashcards will be dynamically generated here -->
+    </section>
+
+  
+
+    <!-- Footer -->
+    <footer class="footer bg-blue-600 text-white py-4 text-center">
+        <p>&copy; 2025 ABAN IELTS Vocabulary. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // Vocabulary Data (Seed)
+        const SEED = [
+            { word: "Mitigate", bn: "কমানো (Reduce)" },
+            { word: "Intuitive", bn: "সজ্ঞাত" },
+            { word: "Convey", bn: "বহন করা" },
+            { word: "Endeavor", bn: "প্রচেষ্টা" },
+            { word: "Resist", bn: "প্রতিরোধ করা" },
+            { word: "Endure", bn: "সহ্য করা" },
+            { word: "Justification", bn: "ন্যায্যতা" },
+            { word: "Opposing", bn: "বিরোধী" },
+            { word: "Nuanced", bn: "সংক্ষিপ্ত" },
+            { word: "Perplexed", bn: "বিভ্রান্ত" },
+            { word: "Exterior", bn: "বাহ্যিক" },
+            { word: "Replicate", bn: "প্রতিলিপি করা" },
+            { word: "Halved", bn: "অর্ধেক" },
+            { word: "Schemes", bn: "পরিকল্পনা" },
+            { word: "Repercussions", bn: "প্রতিবিম্ব বা প্রতিক্রিয়া (Reflex)" },
+            { word: "Slender", bn: "Thin and Attractive" },
+            { word: "Optimistic", bn: "আশাবাদী" },
+            { word: "Weed", bn: "আগাছা" },
+            { word: "Substance", bn: "পদার্থ" },
+            { word: "Pellets", bn: "ছোট দলা" },
+            { word: "Steam", bn: "বাষ্প" },
+            { word: "Stream", bn: "প্রবাহ" },
+            { word: "Irrigation", bn: "সেচ" },
+            { word: "Oasis", bn: "মরুদ্যান" },
+            { word: "Yields", bn: "ফলন" },
+            { word: "Undermining", bn: "অবমূল্যায়ন" },
+            { word: "Authoritarianism", bn: "কর্তৃত্ববাদ" },
+            { word: "Divisive", bn: "বিভাজনকারী" },
+            { word: "Manifestation", bn: "প্রকাশ" },
+            { word: "Clarion", bn: "শিঙ্গা" },
+            { word: "Contemporary", bn: "সমসাময়িক" },
+            { word: "Anticipating", bn: "প্রত্যাশিত" },
+            { word: "Ambiguous", bn: "অস্পষ্ট" },
+            { word: "Contingencies", bn: "আকস্মিকতা" },
+            { word: "Suffocation", bn: "শ্বাসরোধ" },
+            { word: "Waist", bn: "কোমর" },
+            { word: "Harbor", bn: "আশ্রয়" },
+            { word: "Mortgage", bn: "বন্ধক রাখা" },
+            { word: "Counterfeit Money", bn: "নকল টাকা" },
+            { word: "Restrain", bn: "সংযত করা" },
+            { word: "Steadfast", bn: "এমনিষ্ঠ" },
+            { word: "Abundance", bn: "প্রাচুর্য" },
+            { word: "Adversity", bn: "প্রতিকূলতা" },
+            { word: "Inflate", bn: "ফোলান" },
+            { word: "Bilingual", bn: "দ্বিভাষিক" },
+            { word: "Atlas", bn: "মানচিত্র" },
+            { word: "Factual", bn: "বাস্তব" },
+            { word: "Tedious", bn: "বোরিং" },
+            { word: "Allocated", bn: "বরাদ্দ" },
+            { word: "Conviction", bn: "বিশ্বাস" },
+            { word: "Adequate", bn: "পর্যাপ্ত" },
+            { word: "Vague", bn: "অস্পষ্ট" },
+            { word: "Postulated", bn: "দাবি করা" },
+            { word: "Jokey", bn: "প্রতারক" },
+            { word: "Spontaneous", bn: "Inspiration" },
+            { word: "Serendipity", bn: "Luck" },
+            { word: "Excavations", bn: "গর্ত" },
+            { word: "Expenditure", bn: "ব্যয়" },
+            { word: "Objective", bn: "গর্ত" },
+            { word: "Incentivize", bn: "উৎসাহিত" },
+            { word: "Contrary", bn: "বিপরীত" },
+            { word: "Disputed", bn: "বিতর্কিত" },
+            { word: "Enormous", bn: "বিশাল" },
+            { word: "Amenities", bn: "সুযোগ-সুবিধা" },
+            { word: "Atrophy", bn: "পতন" },
+            { word: "Commences", bn: "শুরু হওয়া" },
+            { word: "Fatigue", bn: "ক্লান্তি" },
+            { word: "Slumber", bn: "ঘুম" },
+            { word: "Hectic", bn: "ব্যস্ত" },
+            { word: "Innate", bn: "সহজাত" },
+            { word: "Fluctuate", bn: "ওঠানামা করা" },
+            { word: "Resurgence", bn: "পুনুরুত্থান" },
+            { word: "Receding", bn: "পতনশীল" },
+            { word: "Tertiary Education", bn: "University Education" },
+            { word: "Curtains", bn: "দেয়ালের পর্দা" },
+            { word: "Versatile", bn: "বহুমুখী" },
+            { word: "Identical", bn: "অভিন্ন" },
+            { word: "Scarce", bn: "দুর্লভ" },
+            { word: "Remuneration", bn: "পারিশ্রমিক" },
+            { word: "Distinguish", bn: "পার্থক্য করা" },
+            { word: "Influence", bn: "প্রভাব" },
+            { word: "Weakened", bn: "দুর্বল" },
+            { word: "Viability", bn: "কার্যকারিতা" },
+            { word: "Conventional", bn: "প্রচলিত" },
+            { word: "Congestion", bn: "যানজট" },
+            { word: "Demolish", bn: "to completely destroy" },
+            { word: "Devoid", bn: "বর্জন করা" },
+            { word: "Fenced", bn: "বেড়া" },
+            { word: "Latter", bn: "পরের" },
+            { word: "Former", bn: "আগের" },
+            { word: "Outweigh", bn: "ছাড়িয়ে যাওয়া" },
+            { word: "Demerits", bn: "দোষ বা ত্রুটি" },
+            { word: "Merits", bn: "সুবিধা" },
+            { word: "Drawbacks", bn: "অসুবিধা" },
+            { word: "Furthermore", bn: "এছাড়াও" },
+            { word: "Humongous", bn: "বিশাল বড়" },
+            { word: "Myriad", bn: "অগণিত" },
+            { word: "Deprived", bn: "বঞ্চিত" },
+            { word: "Monotony", bn: "একঘেয়েমি" },
+            { word: "Sapling", bn: "চারা গাছ" },
+            { word: "Bark", bn: "ছাল" },
+            { word: "Striped", bn: "ছিরে ফেলা" },
+            { word: "Damp", bn: "ভেজা বা স্যাঁতসেঁতে" },
+            { word: "Thick", bn: "মোটা" },
+            { word: "Convoluted", bn: "সংকোচিত" },
+            { word: "Complement", bn: "পরিপূরক" },
+            { word: "Benevolent", bn: "কল্যাণময়" },
+            { word: "Eccentric", bn: "উদ্ভট" },
+            { word: "Subtle", bn: "সূক্ষ্ম" },
+            { word: "Provincial", bn: "narrow-minded" },
+            { word: "Vulnerable", bn: "capable of being harmed" },
+            { word: "Indifferent", bn: "neutral (নিরপেক্ষ)" },
+            { word: "Impartial", bn: "unbiased; neutral (নিরপেক্ষ)" },
+            { word: "Obscure", bn: "unclear" },
+            { word: "Apathy", bn: "lack of emotion or interest (উদাসীনতা)" },
+            { word: "Sedentary", bn: "আসীন" },
+            { word: "Reluctance", bn: "অনিচ্ছা" },
+            { word: "Ought", bn: "উচিৎ" }
+        ];
+
+        // Function to create flashcards
+        const createFlashcards = () => {
+            const flashcardsContainer = document.getElementById('flashcards');
+            SEED.forEach(wordData => {
+                const flashcard = document.createElement('div');
+                flashcard.classList.add('flashcard', 'bg-white', 'p-6', 'rounded-xl', 'shadow-xl', 'cursor-pointer');
+                flashcard.innerHTML = `
+                    <div class="front">${wordData.word}</div>
+                    <div class="back">${wordData.bn}</div>
+                `;
+                flashcard.addEventListener('click', () => flashcard.classList.toggle('flipped'));
+                flashcardsContainer.appendChild(flashcard);
+            });
+        };
+
+        // Call function to create flashcards
+        window.onload = createFlashcards;
+
+        // Quiz Functionality
+        const nextQuestionBtn = document.getElementById('nextQuestion');
+        nextQuestionBtn.addEventListener('click', loadNextQuestion);
+
+        const answers = document.querySelectorAll('.answer-button');
+        answers.forEach(answer => {
+            answer.addEventListener('click', checkAnswer);
+        });
+
+        let currentQuestionIndex = 0;
+        const totalQuestions = SEED.length;
+
+        // Load next question
+        function loadNextQuestion() {
+            currentQuestionIndex = (currentQuestionIndex + 1) % totalQuestions;
+            const questionData = SEED[currentQuestionIndex];
+            document.querySelector('.quiz-question').innerHTML = `What is the meaning of "${questionData.word}"?`;
+
+            // Shuffle and update answers
+            const shuffledAnswers = shuffle([questionData.bn, ...getRandomAnswers()]);
+            const answerButtons = document.querySelectorAll('.answer-button');
+            answerButtons.forEach((button, index) => {
+                button.textContent = shuffledAnswers[index];
+            });
+        }
+
+        // Get random answers for the quiz
+        function getRandomAnswers() {
+            const randomAnswers = [];
+            while (randomAnswers.length < 3) {
+                const randomWord = SEED[Math.floor(Math.random() * SEED.length)].bn;
+                if (!randomAnswers.includes(randomWord)) randomAnswers.push(randomWord);
+            }
+            return randomAnswers;
+        }
+
+        // Check answer
+        function checkAnswer(event) {
+            const selectedAnswer = event.target.textContent;
+            const correctAnswer = SEED[currentQuestionIndex].bn;
+            if (selectedAnswer === correctAnswer) {
+                alert("Correct Answer!");
+            } else {
+                alert("Incorrect Answer!");
+            }
+        }
+
+        // Shuffle function for MCQ answers
+        function shuffle(array) {
+            let shuffledArray = array.slice();
+            for (let i = shuffledArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledArray[i], shuffledArray[j]] = [shuffledArray[j], shuffledArray[i]];
+            }
+            return shuffledArray;
+        }
+    </script>
+</body>
+</html>
